@@ -128,4 +128,36 @@ export const logoutUser = async (req, res) => {
             message: "Something went wrong"
         });
     }
+};
+
+//uploading profile pics nd logos
+export const changeAvatar = async (req, res) => {
+    try {
+        const { user } = req;
+
+        const { file } = req; 
+
+        if(!file){
+            return res.status(400).json({
+                success: false,
+                message: "No images selected"
+            });
+        }
+        
+        user.avatar = file.path;
+
+        await user.save();
+
+        return res.status(201).json({
+            success: true,
+            message: "Avatar Uploaded Successfully"
+        });
+    }
+    catch (error) {
+        //console.log(error);
+        return res.status(500).json({
+            success: false,
+            message: "Something went wrong"
+        })
+    }
 }

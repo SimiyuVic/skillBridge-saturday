@@ -1,10 +1,12 @@
 import express from "express";
 import { 
+    changeAvatar,
     checkCookie, 
     fetchUserDetails, 
     loginUsers, 
     logoutUser} from "../controller/auth.controller.js";
 import { authMiddleware } from "../middleware/auth.middleware.js";
+import upload from "../middleware/images.middleware.js";
 
 const router = express.Router();
 
@@ -21,5 +23,11 @@ router.get("/user-details",
 
 //log out
 router.post("/logout", logoutUser);
+
+//change avatar
+router.patch("/change-avatar", 
+    authMiddleware.verifyToken,
+    upload.single("profile"),
+    changeAvatar);
 
 export default router;

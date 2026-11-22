@@ -18,6 +18,9 @@ const userSchema = new mongoose.Schema({
         trim: true,
         unique: true,
     },
+    avatar: {
+        type: String
+    },
     location: {
         type: String,
         trim: true,
