@@ -8,11 +8,14 @@ const EditJob = () => {
 
     const { id } = useParams();
     const backendLink = useSelector((state) => state.prod.link);
+    const redirect = useNavigate();
 
     const [jobTitle, setTitle] = useState("");
     const [location, setLocation] = useState("");
     const [jobDescription,setDescription] = useState("");
     const [jobRequirements, setRequirements] = useState("");
+
+
 
 
     //fetch job details
@@ -37,12 +40,30 @@ const EditJob = () => {
         fetchDetails();
     }, [backendLink]);
 
+    //edit job
+    const editJob = async(e)=>{
+        e.preventDefault();
+        try{
+            const jobData = { jobTitle, location, jobDescription, jobRequirements };
+
+            const response = await axios.put(`${backendLink}/api/v1/employer/update-job/${id}`,jobData, {
+                withCredentials: true
+            });
+
+            redirect("/employer/jobs")
+            toast.success(response?.data.message);
+        }
+        catch(error){
+            toast.error(error.response?.data.message)
+        }
+    }
+
 
 
     return (
         <div>
             <div className="card shadow-sm border-0 p-3">
-                <form>
+                <form onSubmit={editJob}>
                     <div className="mb-3">
                         <label
                             className="form-label mb-2">

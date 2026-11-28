@@ -118,13 +118,13 @@ export const createJob = async (req, res) => {
 };
 
 //fetch jobs created by a specific emplyer
-export const fetchJobs = async(req, res)=>{
-  try{
+export const fetchJobs = async (req, res) => {
+  try {
     const { user } = req;
 
-    const employerJobs = await Job.find({employer: user._id});
+    const employerJobs = await Job.find({ employer: user._id });
 
-    if(!employerJobs){
+    if (!employerJobs) {
       return res.status(404).json({
         success: false,
         message: "No jobs found"
@@ -136,11 +136,112 @@ export const fetchJobs = async(req, res)=>{
       employerJobs
     });
   }
-  catch(error){
+  catch (error) {
     //console.log(error);
     return res.status(500).json({
       success: false,
       message: "Something went wrong"
     });
+  }
+};
+
+//update the job
+export const editJobDetails = async (req, res) => {
+  try {
+    const { user } = req;
+    const jobId = req.params.id;
+
+    if (!jobId) {
+      return res.status(404).json({
+        success: false,
+        message: "No job found"
+      });
+    }
+
+    const { jobTitle, location, jobDescription, jobRequirements } = req.body;
+
+    if (!jobTitle || !location || !jobDescription || !jobRequirements) {
+      return res.status(400).json({
+        success: false,
+        message: "All job fields required"
+      });
+    }
+
+    const updatedJob = await Job.findOneAndUpdate(
+      {
+        _id: jobId,
+        employer: user._id
+      },
+      {
+        $set: {
+          jobTitle, location, jobDescription, jobRequirements
+        }
+      },
+      {
+        returnDocument: true, //after an update return the newly updated documents
+        runValidators: true //
+      }
+    );
+
+    if (!updatedJob) {
+      return res.status(404).json({
+        success: false,
+        message: "Job not found or you are not authorised to update it"
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Job updated successfully"
+    });
+  }
+  catch (error) {
+    //console.log(error);
+    return res.status(500).json({
+      success: false,
+      message: "Something went wrong"
+    });
+  }
+};
+
+//delete a job
+export const deleteJob = async(req, res)=>{
+  try{
+    const { user } = req;
+    const jobId = req.params.id;
+
+    if (!jobId) {
+      return res.status(404).json({
+        success: false,
+        message: "No job found"
+      });
+    }
+
+    const runDelete = await Job.findOneAndDelete(
+      {
+        _id: jobId,
+        employer: user._id
+      }
+    );
+
+    if (!runDelete){
+      return res.status(404).json({
+        success: false,
+        message: "No job found or you are not authorised to delete the job"
+      })
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Job deleted"
+    });
+
+  }
+  catch(error){
+    //console.log(error);
+    return res.status(500).json({
+      success: false,
+      message: "Something went wrong"
+    })
   }
 }

@@ -44,16 +44,35 @@ const JobList = () => {
         fetchJobs();
     }, [backendLink]);
 
-    // Pay for a job
-    const payJob = async (jobId) => {
+    //delete job
+    const deleteJob = async (jobId) => {
         try {
-            console.log("Job ID:", jobId);
-            //console.log("Employer Phone:", userData?.phone);
+            const response = await axios.delete(`${backendLink}/api/v1/employer/delete-job/${jobId}`, {
+                withCredentials: true
+            });
 
-        } catch (error) {
-            toast.error("Something went wrong");
+            if (response.data.success) {
+                toast.success(response?.data.message);
+
+                // Remove the deleted job from UI
+                setJobs((prevJobs = []) => prevJobs.filter((job) => job._id !== jobId));
+            }
         }
-    };
+        catch (error) {
+            toast.error(error.response?.data.message)
+        }
+    }
+
+    // Pay for a job
+    // const payJob = async (jobId) => {
+    //     try {
+    //         console.log("Job ID:", jobId);
+    //         //console.log("Employer Phone:", userData?.phone);
+
+    //     } catch (error) {
+    //         toast.error("Something went wrong");
+    //     }
+    // };
 
     const publishedJobs = jobs?.filter(
         (job) => job.paymentStatus === "paid"
@@ -239,6 +258,22 @@ const JobList = () => {
                                             >
                                                 View Job
                                             </Link>
+                                            <button
+                                                className="btn btn-danger ms-2"
+                                                onClick={
+                                                    () => {
+                                                        const confirmDelete = window.confirm(
+                                                            "Are you sure you want to delete this job? This action cannot be undone"
+                                                        );
+
+                                                        if (confirmDelete) {
+                                                            deleteJob(job._id)
+                                                        }
+                                                    }
+                                                }
+                                            >
+                                                Delete Job
+                                            </button>
 
                                         </div>
 
