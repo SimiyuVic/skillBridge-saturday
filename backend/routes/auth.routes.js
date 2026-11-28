@@ -3,6 +3,7 @@ import {
     changeAvatar,
     checkCookie, 
     fetchUserDetails, 
+    jobDetails, 
     loginUsers, 
     logoutUser} from "../controller/auth.controller.js";
 import { authMiddleware } from "../middleware/auth.middleware.js";
@@ -29,5 +30,8 @@ router.patch("/change-avatar",
     authMiddleware.verifyToken,
     upload.single("profile"),
     changeAvatar);
+
+//fetcj job details
+router.get("/job-details/:id", jobDetails);
 
 export default router;

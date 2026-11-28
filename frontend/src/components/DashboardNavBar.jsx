@@ -44,7 +44,7 @@ const DashboardNavBar = () => {
             });
 
             dispatch(authActions.logout());
-            redirect("/");
+            redirect("/login");
             toast.success(response.data.message);
         }
         catch(error){

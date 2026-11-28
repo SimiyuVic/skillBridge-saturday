@@ -1,5 +1,6 @@
 import User from "../models/user.model.js";
 import bcrypt from "bcryptjs";
+import Job from "../models/job.model.js";
 
 export const registerEmployer = async (req, res) => {
   try {
@@ -33,7 +34,7 @@ export const registerEmployer = async (req, res) => {
       });
     }
 
-    if(password.length < 8){
+    if (password.length < 8) {
       return res.status(400).json({
         success: false,
         message: "Password has to be Atleast 8 characters"
@@ -67,3 +68,79 @@ export const registerEmployer = async (req, res) => {
     });
   }
 };
+
+//create a job
+export const createJob = async (req, res) => {
+
+  const { user } = req;
+
+  try {
+    const { jobTitle, location, employmentType, jobDescription, jobRequirements, experience, deadline } = req.body;
+
+    //form validation
+    if (!jobTitle || !location || !experience || !employmentType || !jobDescription || !jobRequirements || !deadline) {
+      return res.status(400).json({
+        success: false,
+        message: "All job fields required"
+      });
+    }
+
+    const newJobPost = await Job({
+      jobTitle,
+      location,
+      experience,
+      employmentType,
+      jobDescription,
+      jobRequirements,
+      deadline,
+      companyName: user.fullname,
+      employer: user._id,
+      paymentStatus: "unpaid",
+      isPublished: false
+    });
+
+    //permanently save the job
+    await newJobPost.save();
+
+
+    return res.status(201).json({
+      success: true,
+      message: "Job created but not Published"
+    });
+  }
+  catch (error) {
+    //console.log(error);
+    return res.status(500).json({
+      success: false,
+      message: "Something went wrong"
+    });
+  }
+};
+
+//fetch jobs created by a specific emplyer
+export const fetchJobs = async(req, res)=>{
+  try{
+    const { user } = req;
+
+    const employerJobs = await Job.find({employer: user._id});
+
+    if(!employerJobs){
+      return res.status(404).json({
+        success: false,
+        message: "No jobs found"
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      employerJobs
+    });
+  }
+  catch(error){
+    //console.log(error);
+    return res.status(500).json({
+      success: false,
+      message: "Something went wrong"
+    });
+  }
+}

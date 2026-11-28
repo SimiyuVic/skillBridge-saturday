@@ -1,6 +1,7 @@
 import User from "../models/user.model.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import Job from "../models/job.model.js";
 
 //loging in all users
 export const loginUsers = async (req, res) => {
@@ -159,5 +160,40 @@ export const changeAvatar = async (req, res) => {
             success: false,
             message: "Something went wrong"
         })
+    }
+};
+
+//fetch job details
+export const jobDetails = async(req, res)=>{
+    try{
+        const jobId = req.params.id;
+
+        if(!jobId){
+            return res.status(404).json({
+                success: false,
+                message: "No job found"
+            });
+        }
+
+        const jobInfo = await Job.findById(jobId);
+
+        if(!jobInfo){
+            return res.status(404).json({
+                success: false,
+                message: "No job found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            jobInfo
+        });
+    }
+    catch(error){
+        //console.log(error);
+        return res.status(500).json({
+            success: false,
+            message: "Something went wrong"
+        });
     }
 }
